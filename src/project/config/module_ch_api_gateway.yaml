@@ -1,0 +1,69 @@
+api:
+  host: "0.0.0.0"
+  port: 8000
+
+cors:
+  allow_origins: [ "*" ]
+  allow_methods: [ "*" ]
+  allow_headers: [ "*" ]
+  allow_credentials: true
+
+auth:
+  secret_key: "8aaeef9429c1336960630580842d4813a3666e27bc93c65df344fe31cfd37d42" # Для подписи JWT
+  static_token: "2104a794946fd04497cc113f7f15c2a418d784d7ef971fa15de3a90b477a07b" # Для ручной работы
+
+nats:
+  url: "nats://localhost:4222"
+  dg_subject: "dg.load.command"
+  pa_subject: "dg.pa.request"
+  web_subject: "data.received"
+  pa_timeout_sec: 320
+  reputation_recalc_subject: "reputation.recalc"
+  reputation_status_subject: "reputation.status"
+  reputation_timeout_sec: 3
+
+clickhouse:
+  host: "10.81.0.136"
+  http_port: 8123
+  port: 9000
+  database: "feedgen"
+  timeout_sec: 10
+  stream_timeout_sec: 300
+  user: "feedgen"
+  password: "dien9ux9aithohbec0aephu5meYee4In"
+  write_hosts:
+    - "10.25.78.163"
+    - "10.25.78.164"
+
+postgres:
+  host: "localhost"
+  port: 5432
+  database: "clients_db"
+  user: "ch_gateway"
+  password: "Ch_gw_2026!"
+  min_connections: 2
+  max_connections: 10
+
+geoip:
+  country_db_path: "/opt/geoip/RU-GeoIP-Country.mmdb"
+  asn_db_path:     "/opt/geoip/RU-GeoIP-ASN.mmdb"
+
+auto_lists:
+  names:
+    all: "all"
+    not_ru: "not-ru"
+    not_cis: "not-cis"
+  min_score: 50
+  cis_countries: [ "RU", "BY", "AM", "KZ", "GE", "AZ", "KG", "UZ", "TJ", "MD" ]
+  created_by: "system:auto-lists"
+  interval_sec: 60
+  retry_sec: 600
+
+reputation_presets:
+  - key: ru
+    title: "Россия"
+  - key: not_ru
+    title: "Без России"
+  - key: cis
+    title: "СНГ"
+

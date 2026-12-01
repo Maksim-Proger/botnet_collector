@@ -1,0 +1,45 @@
+clickhouse:
+  host: "10.81.0.136"
+  write_hosts:
+    - "10.25.78.163"
+    - "10.25.78.164"
+  port: 9000
+  database: "feedgen"
+  user: "feedgen"
+  password: "dien9ux9aithohbec0aephu5meYee4In"
+
+job:
+  interval_hours: 6.0
+  retry_attempts: 3
+  retry_delay_seconds: 60
+  cleanup_old_snapshots: true
+
+geo:
+  country_db_path: "/opt/geoip/RU-GeoIP-Country.mmdb"
+  max_bonus: 5.0
+  min_ips: 200
+  min_prefixes: 20
+  high_share: 0.03
+  high_ip_share: 0.01
+  elevated_share: 0.01
+  noticeable_share: 0.001
+  neutral: [ "RU", "BY", "AM", "KZ", "GE", "AZ", "KG", "UZ", "TJ", "MD" ]
+
+nats:
+  url: "nats://localhost:4222"
+  recalc_consumer:
+    subject: "reputation.recalc"
+  status_consumer:
+    subject: "reputation.status"
+
+presets:
+  - key: ru
+    countries: [ "RU" ]
+    exclude: false
+  - key: not_ru
+    countries: [ "RU", "ZZ" ]
+    exclude: true
+  - key: cis
+    countries: [ "RU", "BY", "AM", "KZ", "GE", "AZ", "KG", "UZ", "TJ", "MD" ]
+    exclude: false
+

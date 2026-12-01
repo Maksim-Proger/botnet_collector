@@ -1,0 +1,44 @@
+#reputation-list {
+    padding: 20px;
+}
+
+.header-select {
+    padding: 7px 34px 7px 14px;
+    border: 1px solid var(--color-border);
+    border-radius: var(--radius-sm);
+    outline: none;
+    font-family: var(--font-family);
+    font-size: 13px;
+    font-weight: 500;
+    line-height: 18px;
+    color: var(--color-text);
+    background: var(--color-bg) var(--icon-chevron) no-repeat right 12px center / 14px;
+    appearance: none;
+    cursor: pointer;
+    transition: border-color 0.15s, box-shadow 0.15s;
+}
+
+.header-select:hover {
+    border-color: var(--color-brand);
+}
+
+.header-select:focus {
+    border-color: var(--color-brand);
+    box-shadow: 0 0 0 3px rgba(1, 205, 203, 0.18);
+}
+
+.spinner {
+    width: 14px;
+    height: 14px;
+    border: 2px solid var(--color-border);
+    border-top-color: var(--color-brand);
+    border-radius: 50%;
+    animation: spinner-rotate 0.8s linear infinite;
+    flex-shrink: 0;
+}
+
+@keyframes spinner-rotate {
+    to {
+        transform: rotate(360deg);
+    }
+}

@@ -1,0 +1,14 @@
+#calcs {
+    padding: 20px;
+}
+
+#createCalcDialog .dialog-content {
+    min-width: 460px;
+}
+
+.calc-profile {
+    max-width: 220px;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
