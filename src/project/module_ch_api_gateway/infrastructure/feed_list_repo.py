@@ -368,6 +368,56 @@ class FeedListRepository:
                 f"{_CATALOG_SELECT} WHERE l.name = $1 AND l.status <> 'deleting'", name
             )
 
+    async def record_remote_download(
+            self,
+            list_id: int,
+            version: int,
+            client_ip: str,
+            username: str,
+            retention_days: int,
+    ) -> None:
+        async with self.db.pool.acquire() as conn:
+            async with conn.transaction():
+                await conn.execute(
+                    """
+                    INSERT INTO feed_list_remote_downloads
+                    (list_id, version, client_ip, username)
+                    VALUES ($1, $2, $3, $4)
+                    """,
+                    list_id, version, client_ip, username,
+                )
+                await conn.execute(
+                    """
+                    DELETE FROM feed_list_remote_downloads
+                    WHERE downloaded_at < now() - make_interval(days => $1)
+                    """,
+                    retention_days,
+                )
+
+    async def get_remote_download_stats(
+            self,
+            list_id: int,
+            retention_days: int,
+    ) -> dict:
+        async with self.db.pool.acquire() as conn:
+            row = await conn.fetchrow(
+                """
+                SELECT count(*) AS request_count,
+                       max(downloaded_at) AS last_download_at,
+                       count(DISTINCT downloaded_at::date) AS download_days_count,
+                       count(DISTINCT client_ip) AS client_count,
+                       array_agg(DISTINCT client_ip) AS client_ips,
+                       array_agg(DISTINCT username) AS usernames,
+                       array_agg(DISTINCT downloaded_at::date ORDER BY downloaded_at::date) AS download_dates
+                FROM feed_list_remote_downloads
+                WHERE list_id = $1
+                  AND downloaded_at >= now() - make_interval(days => $2)
+                """,
+                list_id, retention_days,
+            )
+            return dict(row)
+
+
     async def search_ip(self, ip: str) -> list[asyncpg.Record]:
         async with self.db.pool.acquire() as conn:
             return await conn.fetch(

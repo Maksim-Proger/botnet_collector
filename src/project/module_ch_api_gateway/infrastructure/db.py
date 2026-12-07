@@ -135,6 +135,26 @@ CREATE_FEED_LIST_ITEMS_NET_INDEX = """
 CREATE INDEX IF NOT EXISTS idx_feed_list_items_net ON feed_list_items USING gist (value_net inet_ops);
 """
 
+CREATE_FEED_LIST_REMOTE_DOWNLOADS_TABLE = """
+CREATE TABLE IF NOT EXISTS feed_list_remote_downloads(
+    id            BIGSERIAL PRIMARY KEY,
+    list_id       INT NOT NULL REFERENCES feed_lists(id) ON DELETE CASCADE,
+    version       INT NOT NULL,
+    client_ip     VARCHAR(64) NOT NULL,
+    username      VARCHAR(150) NOT NULL,
+    downloaded_at TIMESTAMPTZ NOT NULL DEFAULT now()
+);
+"""
+
+CREATE_FEED_LIST_REMOTE_DOWNLOADS_LIST_TIME_INDEX = """
+CREATE INDEX IF NOT EXISTS idx_feed_list_remote_downloads_list_time 
+    ON feed_list_remote_downloads (list_id, downloaded_at DESC);
+"""
+
+CREATE_FEED_LIST_REMOTE_DOWNLOADS_TIME_INDEX = """
+CREATE INDEX IF NOT EXISTS idx_feed_list_remote_downloads_time ON feed_list_remote_downloads (downloaded_at);
+"""
+
 CREATE_SEARCH_SESSIONS_TABLE = """
 CREATE UNLOGGED TABLE IF NOT EXISTS search_sessions (
     search_id  VARCHAR(64) PRIMARY KEY,
@@ -385,6 +405,9 @@ class DatabaseManager:
             await conn.execute(CREATE_FLV_PURGE_INDEX)
             await conn.execute(CREATE_FEED_LIST_ITEMS_INDEX)
             await conn.execute(CREATE_FEED_LIST_ITEMS_NET_INDEX)
+            await conn.execute(CREATE_FEED_LIST_REMOTE_DOWNLOADS_TABLE)
+            await conn.execute(CREATE_FEED_LIST_REMOTE_DOWNLOADS_LIST_TIME_INDEX)
+            await conn.execute(CREATE_FEED_LIST_REMOTE_DOWNLOADS_TIME_INDEX)
             await conn.execute(CREATE_SEARCH_SESSIONS_TABLE)
             await conn.execute(CREATE_SEARCH_SESSION_ROWS_TABLE)
             for statement in UPGRADE_SEARCH_TABLES:
