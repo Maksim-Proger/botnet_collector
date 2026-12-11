@@ -58,61 +58,6 @@ body {
     width: 100vw;
 }
 
-.login-page {
-    height: 100vh;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    background-color: var(--color-bg);
-    position: relative;
-    overflow: hidden;
-}
-
-.login-page::after {
-    content: "";
-    position: absolute;
-    bottom: -60px;
-    right: -60px;
-    width: 340px;
-    height: 340px;
-    background-image: url('logo/logo_sign.svg');
-    background-repeat: no-repeat;
-    background-size: contain;
-    background-position: center;
-    opacity: 0.3;
-    pointer-events: none;
-    z-index: 0;
-}
-
-.login-card {
-    width: 380px;
-    background: var(--color-surface);
-    border-radius: var(--radius-lg);
-    box-shadow: var(--shadow-lg);
-    padding: 32px;
-    position: relative;
-    z-index: 1;
-}
-
-.login-logo {
-    height: 90px;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    margin-bottom: 28px;
-}
-
-.login-logo img {
-    max-height: 60px;
-    max-width: 100%;
-}
-
-.login-form {
-    display: flex;
-    flex-direction: column;
-    gap: 5px;
-}
-
 .login-field {
     display: flex;
     flex-direction: column;
@@ -142,23 +87,6 @@ body {
 .login-field input:focus {
     border-color: var(--color-brand);
     box-shadow: 0 0 0 3px rgba(1, 205, 203, 0.18);
-}
-
-.login-button {
-    padding: 13px;
-    background: var(--color-brand);
-    color: var(--color-text);
-    border: none;
-    border-radius: var(--radius-sm);
-    cursor: pointer;
-    font-family: var(--font-family);
-    font-weight: 700;
-    font-size: 15px;
-    transition: background 0.2s;
-}
-
-.login-button:hover {
-    background: var(--color-brand-hover);
 }
 
 .sidebar {
@@ -283,11 +211,6 @@ body {
     border-radius: var(--radius-md);
 }
 
-#data-list {
-    padding: 0;
-    width: 100%;
-}
-
 table {
     width: 100%;
     border-collapse: collapse;
@@ -405,14 +328,6 @@ tbody tr:hover {
     color: var(--color-text-muted);
     font-size: 14px;
     margin-bottom: 20px;
-}
-
-.file-upload-wrapper {
-    margin-bottom: 20px;
-}
-
-.file-upload-wrapper input {
-    width: 100%;
 }
 
 .dialog-actions {

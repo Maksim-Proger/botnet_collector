@@ -737,4 +737,16 @@ ipSearchInput.addEventListener("input", () => {
     }
 });
 
-loadLists();
+await loadLists();
+
+const listParam = Number(
+    new URLSearchParams(window.location.search).get("list")
+);
+
+if (Number.isSafeInteger(listParam) && listParam > 0) {
+    await window.openListItems(listParam);
+}
+
+if (window.location.search) {
+    history.replaceState(null, "", window.location.pathname);
+}
