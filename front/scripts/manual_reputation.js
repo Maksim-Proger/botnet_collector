@@ -3,7 +3,7 @@ import { requireAuthOrRedirect, initProfilePanel } from './app_shell.js';
 import * as Data from './manual_reputation-data.js';
 import * as View from './manual_reputation-view.js';
 
-const LOGIN_PAGE = '/templates/new_index.html';
+const LOGIN_PAGE = '/templates/events.html';
 const PAGE_SIZE = 50;
 const ITEMS_PAGE_SIZE = 100;
 

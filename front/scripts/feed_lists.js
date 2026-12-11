@@ -12,7 +12,7 @@ import {
 import * as Data from './feed_lists_api.js';
 import * as View from './feed_lists-view.js';
 
-const LOGIN_PAGE = '/templates/new_index.html';
+const LOGIN_PAGE = '/templates/events.html';
 const PAGE_SIZE = 50;
 const ITEMS_PAGE_SIZE = 100;
 

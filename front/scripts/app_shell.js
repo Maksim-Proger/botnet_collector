@@ -1,6 +1,6 @@
 import * as Auth from './auth.js';
 
-const LOGIN_PAGE = '/templates/new_index.html';
+const LOGIN_PAGE = '/templates/events.html';
 
 export function requireAuthOrRedirect() {
     if (!Auth.isAuthenticated()) {
