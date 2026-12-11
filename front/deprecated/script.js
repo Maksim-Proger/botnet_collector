@@ -1,5 +1,5 @@
-import * as Auth from './auth.js';
-import { initProfilePanel, refreshCurrentUser } from './app_shell.js';
+import * as Auth from '../scripts/auth.js';
+import { initProfilePanel, refreshCurrentUser } from '../scripts/app_shell.js';
 import {
     renderExcludeOptions,
     getCheckedExcludeIds,
@@ -8,7 +8,7 @@ import {
     hasForbiddenNameChars,
     NAME_CHARS_ERROR,
     IP_REGEX,
-} from './feed_lists_api.js';
+} from '../scripts/feed_lists_api.js';
 
 document.addEventListener("DOMContentLoaded", () => {
 

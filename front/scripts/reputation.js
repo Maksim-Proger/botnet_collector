@@ -10,7 +10,7 @@ import {
 import * as Data from './reputation-data.js';
 import * as View from './reputation-view.js';
 
-const LOGIN_PAGE = '/templates/new_index.html';
+const LOGIN_PAGE = '/templates/events.html';
 const PAGE_SIZE = 100;
 
 const calcId = new URLSearchParams(window.location.search).get("calc");
