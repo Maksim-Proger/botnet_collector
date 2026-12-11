@@ -464,7 +464,7 @@ window.deleteList = async listId => {
                 ? new Date(usage.last_download_at).toLocaleString("ru-RU")
                 : "неизвестно";
 
-                        const intervalText = usage.regular_interval_days
+            const intervalText = usage.regular_interval_days
                 ? `Выгрузки повторяются каждые ${usage.regular_interval_days} дн.\n`
                 : "";
 
