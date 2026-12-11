@@ -1,0 +1,398 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <title>События — Servicepipe</title>
+    <link rel="icon" type="image/svg+xml" href="../style/logo/logo_sign.svg">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="../style/style.css">
+    <link rel="stylesheet" href="../style/events.css">
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.17.5/xlsx.full.min.js"></script>
+</head>
+<body>
+
+<main class="login-page is-hidden">
+    <section class="login-card">
+        <div class="login-logo">
+            <img src="../style/logo/logo_main.svg" alt="Servicepipe">
+        </div>
+        <form class="login-form">
+            <label class="login-field">
+                <span>Логин</span>
+                <input type="text" name="login" placeholder="admin" required>
+            </label>
+            <label class="login-field">
+                <span>Пароль</span>
+                <input type="password" name="password" placeholder="admin" required>
+            </label>
+            <button type="submit" class="login-button">Вход</button>
+        </form>
+    </section>
+</main>
+
+<div class="app is-hidden">
+    <div class="sidebar">
+        <div class="sidebar-brand">
+            <a href="/templates/events.html">
+                <img src="../style/logo/logo_main.svg" alt="Servicepipe">
+            </a>
+        </div>
+
+        <div class="profile-container">
+            <button class="profile-button" id="profileBtn" aria-expanded="false">
+                <svg class="profile-button__icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+                    <path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/>
+                    <circle cx="12" cy="7" r="4"/>
+                </svg>
+                <span class="profile-button__name" id="currentUser">admin</span>
+                <svg class="profile-button__chevron" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                    <path d="M6 9l6 6 6-6"/>
+                </svg>
+            </button>
+            <div class="profile-menu is-hidden" id="profileMenu">
+                <button class="menu-item" id="btnChangeMyPassword">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                        <rect x="3" y="11" width="18" height="11" rx="2" ry="2"/>
+                        <path d="M7 11V7a5 5 0 0 1 10 0v4"/>
+                    </svg>
+                    Сменить пароль
+                </button>
+                <hr class="menu-divider">
+                <button class="menu-item menu-item--danger" id="btnLogout">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                        <path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/>
+                        <polyline points="16 17 21 12 16 7"/>
+                        <line x1="21" y1="12" x2="9" y2="12"/>
+                    </svg>
+                    Выйти
+                </button>
+            </div>
+        </div>
+
+        <button class="action" onclick="window.location.href='/templates/overview.html'">Обзор</button>
+        <button class="action" id="btnCH">Чтение данных из CH</button>
+        <button class="action" id="btnDG">Получить данные из DG</button>
+        <button class="action" id="btnUpload">Добавить данные</button>
+        <button class="action" id="btnExport">Экспорт данных</button>
+        <button class="action is-hidden" id="btnSaveList">Выборка → фид-лист</button>
+        <button class="action" onclick="window.location.href='/templates/reputation.html'">Репутация IP</button>
+        <button class="action" onclick="window.location.href='/templates/feed_lists.html'">Фид-листы</button>
+        <button class="action" id="btnUsers" onclick="window.location.href='/templates/users.html'">Пользователи</button>
+    </div>
+
+    <div class="content">
+        <div class="page-header">
+            <h2 class="page-header__title">События</h2>
+            <span class="page-header__meta" id="eventsSelection"></span>
+        </div>
+        <div class="data-screen data-screen--with-header">
+            <div id="data-list"></div>
+        </div>
+        <div id="pagination-container"></div>
+    </div>
+</div>
+
+<dialog id="uploadDialog" class="modern-dialog">
+    <div class="dialog-content">
+        <h3>Загрузка файла</h3>
+
+        <div class="format-options">
+            <label class="radio-option">
+                <input type="radio" name="uploadFormat" value="xlsx" checked>
+                <span>XLSX (Excel)</span>
+            </label>
+            <label class="radio-option">
+                <input type="radio" name="uploadFormat" value="txt">
+                <span>TXT (IP-адреса)</span>
+            </label>
+        </div>
+
+        <label class="login-field">
+            <span>Источник</span>
+            <input type="text" id="uploadSource" placeholder="например dosgate или ipban">
+        </label>
+
+        <label class="login-field">
+            <span>Профиль</span>
+            <input type="text" id="uploadProfile" placeholder="необязательно">
+        </label>
+
+        <div class="file-upload-wrapper">
+            <input type="file" id="fileInput" accept=".xlsx">
+        </div>
+
+        <div class="dialog-actions">
+            <button class="secondary-button" onclick="this.closest('dialog').close()">Отмена</button>
+            <button class="primary-button" id="btnUploadFile">Загрузить</button>
+        </div>
+    </div>
+</dialog>
+
+<dialog id="exportDialog" class="modern-dialog">
+    <div class="dialog-content">
+        <h3>Экспорт данных</h3>
+
+        <label class="login-field">
+            <span>Дата</span>
+            <input type="date" id="exportFilterDate">
+        </label>
+
+        <hr class="menu-divider">
+
+        <label class="login-field">
+            <span>С (Дата и Время)</span>
+            <span class="date-time-row">
+                <input type="date" id="exportFilterDateFrom">
+                <input type="time" id="exportFilterTimeFrom" step="1">
+                <button type="button" class="secondary-button" onclick="document.getElementById('exportFilterTimeFrom').value=''" title="Очистить время">×</button>
+            </span>
+        </label>
+
+        <label class="login-field">
+            <span>По (Дата и Время)</span>
+            <span class="date-time-row">
+                <input type="date" id="exportFilterDateTo">
+                <input type="time" id="exportFilterTimeTo" step="1">
+                <button type="button" class="secondary-button" onclick="document.getElementById('exportFilterTimeTo').value=''" title="Очистить время">×</button>
+            </span>
+        </label>
+
+        <p id="exportPeriodWarning" class="events-warning is-hidden">
+            Период не может превышать 7 суток. Скорректируйте даты.
+        </p>
+
+        <hr class="menu-divider">
+
+        <label class="login-field">
+            <span>IP адрес</span>
+            <input type="text" id="exportFilterIP" placeholder="например 192.168.1.1">
+        </label>
+
+        <label class="login-field">
+            <span>Источник</span>
+            <input type="text" id="exportFilterSource" placeholder="например ipban">
+        </label>
+
+        <label class="login-field">
+            <span>Профиль</span>
+            <input type="text" id="exportFilterProfile" placeholder="название профиля">
+        </label>
+
+        <hr class="menu-divider">
+
+        <div class="export-options">
+            <label class="radio-option">
+                <input type="checkbox" id="exportUniqueIPs">
+                <span>Только уникальные IP</span>
+            </label>
+            <label class="radio-option">
+                <input type="checkbox" id="exportOnlyIPField">
+                <span>Только поле с IP адресом</span>
+            </label>
+        </div>
+
+        <label class="login-field">
+            <span>Исключить IP из фид-листов</span>
+        </label>
+        <div id="exportExcludeLists" class="exclude-lists">Загрузка...</div>
+
+        <div class="format-options">
+            <label class="radio-option">
+                <input type="radio" name="exportFormat" value="xlsx" checked>
+                <span>XLSX (Excel)</span>
+            </label>
+            <label class="radio-option">
+                <input type="radio" name="exportFormat" value="txt">
+                <span>TXT (IP-адреса построчно)</span>
+            </label>
+        </div>
+
+        <div class="dialog-actions">
+            <button class="secondary-button" onclick="this.closest('dialog').close()">Отмена</button>
+            <button class="primary-button" id="btnConfirmExport">Экспорт</button>
+        </div>
+    </div>
+</dialog>
+
+<dialog id="rchFilterDialog" class="modern-dialog">
+    <div class="dialog-content">
+        <h3>Фильтры данных CH</h3>
+
+        <label class="login-field">
+            <span>Дата</span>
+            <input type="date" id="filterDate">
+        </label>
+
+        <hr class="menu-divider">
+
+        <label class="login-field">
+            <span>С (Дата и Время)</span>
+            <span class="date-time-row">
+                <input type="date" id="filterDateFrom">
+                <input type="time" id="filterTimeFrom" step="1">
+                <button type="button" class="secondary-button" onclick="document.getElementById('filterTimeFrom').value=''" title="Очистить время">×</button>
+            </span>
+        </label>
+
+        <label class="login-field">
+            <span>По (Дата и Время)</span>
+            <span class="date-time-row">
+                <input type="date" id="filterDateTo">
+                <input type="time" id="filterTimeTo" step="1">
+                <button type="button" class="secondary-button" onclick="document.getElementById('filterTimeTo').value=''" title="Очистить время">×</button>
+            </span>
+        </label>
+
+        <hr class="menu-divider">
+
+        <label class="login-field">
+            <span>IP адрес</span>
+            <input type="text" id="filterIP" placeholder="например 192.168.1.1">
+        </label>
+
+        <label class="login-field">
+            <span>Источник</span>
+            <input type="text" id="filterSource" placeholder="например spamhaus">
+        </label>
+
+        <label class="login-field">
+            <span>Профиль</span>
+            <input type="text" id="filterProfile" placeholder="название профиля">
+        </label>
+
+        <hr class="menu-divider">
+
+        <label class="login-field">
+            <span>Исключить IP из фид-листов</span>
+        </label>
+        <div id="chExcludeLists" class="exclude-lists">Загрузка...</div>
+
+        <div class="dialog-actions">
+            <button class="secondary-button" onclick="document.getElementById('rchFilterDialog').close()">Отмена</button>
+            <button class="primary-button" id="btnApplyFilters">Применить</button>
+        </div>
+    </div>
+</dialog>
+
+<dialog id="saveListDialog" class="modern-dialog">
+    <div class="dialog-content">
+        <h3>Сохранить выборку как фид-лист</h3>
+        <p>Сохраняются уникальные IP по фильтрам текущей выборки. Если период не задан, берутся последние 7 суток.</p>
+
+        <label class="login-field">
+            <span>Название</span>
+            <input type="text" id="chListName" placeholder="например blocked-week-29">
+        </label>
+        <p class="dialog-meta">Нельзя использовать символы / ? # %</p>
+
+        <label class="login-field">
+            <span>Описание</span>
+            <input type="text" id="chListDescription" placeholder="необязательно">
+        </label>
+
+        <hr class="menu-divider">
+
+        <label class="login-field">
+            <span>Дата</span>
+            <input type="date" id="saveListDate">
+        </label>
+
+        <label class="login-field">
+            <span>С (Дата и Время)</span>
+            <span class="date-time-row">
+                <input type="date" id="saveListDateFrom">
+                <input type="time" id="saveListTimeFrom" step="1">
+            </span>
+        </label>
+
+        <label class="login-field">
+            <span>По (Дата и Время)</span>
+            <span class="date-time-row">
+                <input type="date" id="saveListDateTo">
+                <input type="time" id="saveListTimeTo" step="1">
+            </span>
+        </label>
+
+        <label class="login-field">
+            <span>IP адрес</span>
+            <input type="text" id="saveListIP">
+        </label>
+
+        <label class="login-field">
+            <span>Источник</span>
+            <input type="text" id="saveListSource">
+        </label>
+
+        <label class="login-field">
+            <span>Профиль</span>
+            <input type="text" id="saveListProfile">
+        </label>
+
+        <div class="dialog-actions">
+            <button class="secondary-button" onclick="this.closest('dialog').close()">Отмена</button>
+            <button class="primary-button" id="btnConfirmSaveList">Сохранить</button>
+        </div>
+    </div>
+</dialog>
+
+<dialog id="dgFilterDialog" class="modern-dialog">
+    <div class="dialog-content">
+        <h3>Параметры запроса к DosGate</h3>
+
+        <label class="login-field">
+            <span>Профиль (Name)</span>
+            <input type="text" id="dgName" value="feed-gen" placeholder="Введите имя профиля">
+        </label>
+
+        <hr class="menu-divider">
+
+        <label class="login-field">
+            <span>ID</span>
+            <input type="text" id="dgId" value="201">
+        </label>
+
+        <hr class="menu-divider">
+
+        <label class="radio-option">
+            <input type="checkbox" id="dgFilterExpired">
+            <span>Фильтровать просроченные записи</span>
+        </label>
+
+        <div class="dialog-actions">
+            <button class="secondary-button" onclick="this.closest('dialog').close()">Отмена</button>
+            <button class="primary-button" id="btnApplyDGFilters">Отправить запрос</button>
+        </div>
+    </div>
+</dialog>
+
+<dialog id="changeMyPasswordDialog" class="modern-dialog">
+    <div class="dialog-content">
+        <h3>Сменить пароль</h3>
+        <p>Новый пароль будет действовать сразу. Текущая сессия останется активной.</p>
+
+        <label class="login-field">
+            <span>Новый пароль</span>
+            <input type="password" id="myNewPassword" placeholder="Минимум 4 символа">
+        </label>
+        <label class="login-field">
+            <span>Подтвердите пароль</span>
+            <input type="password" id="myNewPasswordConfirm" placeholder="Повторите пароль">
+        </label>
+
+        <p id="myPasswordWarning" style="color: var(--color-danger); font-size: 13px; margin: 0 0 10px 0; display: none;">
+            Пароли не совпадают.
+        </p>
+
+        <div class="dialog-actions">
+            <button class="secondary-button" onclick="this.closest('dialog').close()">Отмена</button>
+            <button class="primary-button" id="btnConfirmMyPassword">Сменить</button>
+        </div>
+    </div>
+</dialog>
+
+<script type="module" src="../scripts/events.js"></script>
+
+</body>
+</html>
