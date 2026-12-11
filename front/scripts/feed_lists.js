@@ -441,7 +441,48 @@ window.deleteList = async listId => {
     )) return;
 
     try {
-        await Data.deleteFeedList(listId);
+        try {
+            await Data.deleteFeedList(listId);
+        } catch (error) {
+            if (
+                error.status !== 409
+                || error.detail?.code !== "feed_list_regularly_downloaded"
+            ) {
+                throw error;
+            }
+
+            const usage = error.detail.usage;
+            if (!usage) throw error;
+
+            const clients = Array.isArray(usage.client_ips)
+                ? usage.client_ips.slice(0, 5).join(", ")
+                : "";
+            const users = Array.isArray(usage.usernames)
+                ? usage.usernames.slice(0, 5).join(", ")
+                : "";
+            const lastDownloadAt = usage.last_download_at
+                ? new Date(usage.last_download_at).toLocaleString("ru-RU")
+                : "неизвестно";
+
+            const intervalText = usage.regular_interval_days
+                ? `Выгрузки повторяются каждые ${usage.regular_interval_days} дн.\n`
+                : "";
+
+            if (!confirm(
+                `Список "${name}" недавно выгружался или выгружается регулярно.\n\n`
+                + `За ${usage.retention_days} дн.: ${usage.request_count} выгрузок `
+                + `в ${usage.download_days_count} разных дней.\n`
+                + intervalText
+                + `Последняя выгрузка: ${lastDownloadAt}.\n`
+                + `Клиенты (${usage.client_count}): ${clients || "неизвестны"}.\n`
+                + `Пользователи: ${users || "неизвестны"}.\n\n`
+                + "После удаления внешние сервисы начнут получать 404.\n"
+                + "Всё равно удалить список безвозвратно?"
+            )) return;
+
+            await Data.deleteFeedList(listId, true);
+        }
+
         await loadLists(currentPage);
     } catch (error) {
         if (error.message !== "Unauthorized") {
@@ -449,6 +490,7 @@ window.deleteList = async listId => {
         }
     }
 };
+
 
 window.copyRemoteUrl = listId => {
     const list = listsById.get(listId);

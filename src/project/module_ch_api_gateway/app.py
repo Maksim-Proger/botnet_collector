@@ -88,7 +88,11 @@ def create_app(config: dict) -> FastAPI:
     app.state.user_service = UserService(app.state.db)
     app.state.state_service = StateService(app.state.db)
     app.state.feed_list_mirror = FeedListMirrorClient(config["clickhouse"])
-    app.state.feed_list_service = FeedListService(FeedListRepository(app.state.db), app.state.feed_list_mirror)
+    app.state.feed_list_service = FeedListService(
+        FeedListRepository(app.state.db),
+        app.state.feed_list_mirror,
+        config.get("feed_lists", {}).get("remote_downloads", {}),
+    )
     app.state.reputation_calc_service = ReputationCalcService(
         ReputationCalcRepository(app.state.db),
         ReputationCalcClient(config["clickhouse"], config["geoip"]["country_db_path"]),

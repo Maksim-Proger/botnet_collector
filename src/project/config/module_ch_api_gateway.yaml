@@ -59,6 +59,12 @@ auto_lists:
   interval_sec: 60
   retry_sec: 600
 
+feed_lists:
+  remote_downloads:
+    retention_days: 14
+    recent_days: 3
+    regular_min_days: 3
+
 reputation_presets:
   - key: ru
     title: "Россия"

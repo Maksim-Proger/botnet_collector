@@ -5,7 +5,7 @@ import json
 import logging
 import uuid
 from contextlib import aclosing
-from datetime import datetime, timezone
+from datetime import datetime, timedelta, timezone
 from typing import Any, Optional
 
 from project.module_ch_api_gateway.infrastructure.feed_list_archive import dump_version, load_version
@@ -52,6 +52,12 @@ class ListBusyError(Exception):
 
 class ListArchivedError(Exception):
     pass
+
+
+class ListInUseError(Exception):
+    def __init__(self, usage: dict):
+        super().__init__("Список недавно выгружался или выгружается регулярно")
+        self.usage = usage
 
 
 class SourceUnavailableError(Exception):
@@ -204,9 +210,16 @@ def build_items_from_values(values: list[str]) -> list[tuple]:
 class FeedListService:
     def __init__(self,
                  repo: FeedListRepository,
-                 mirror: FeedListMirrorClient):
+                 mirror: FeedListMirrorClient,
+                 remote_downloads_config: Optional[dict] = None):
         self.repo = repo
         self.mirror = mirror
+
+        config = remote_downloads_config or {}
+        self.remote_download_retention_days = int(config.get("retention_days", 14))
+        self.remote_download_recent_days = int(config.get("recent_days", 3))
+        self.remote_download_regular_min_days = int(config.get("regular_min_days", 3))
+
         self._background_tasks: set[asyncio.Task] = set()
 
     @property
@@ -288,7 +301,63 @@ class FeedListService:
                 )
             return False
 
-    async def delete_list(self, list_id: int) -> None:
+    async def record_remote_download(
+            self,
+            list_id: int,
+            version: int,
+            client_ip: str,
+            username: str,
+    ) -> None:
+        await self.repo.record_remote_download(
+            list_id,
+            version,
+            client_ip,
+            username,
+            self.remote_download_retention_days,
+        )
+
+    def _build_remote_download_usage(self, usage: dict) -> dict:
+        download_dates = usage.get("download_dates") or []
+        intervals = [
+            (download_dates[i] - download_dates[i - 1]).days
+            for i in range(1, len(download_dates))
+        ]
+
+        regular_interval_days = None
+        if (
+                len(download_dates) >= self.remote_download_regular_min_days
+                and intervals
+                and len(set(intervals)) == 1
+                and intervals[0] > 1
+        ):
+            regular_interval_days = intervals[0]
+
+        last_download_at = usage.get("last_download_at")
+        recent_threshold = datetime.now(timezone.utc) - timedelta(
+            days=self.remote_download_recent_days
+        )
+        is_recent = last_download_at is not None and last_download_at >= recent_threshold
+
+        usage.update({
+            "retention_days": self.remote_download_retention_days,
+            "recent_days": self.remote_download_recent_days,
+            "regular_interval_days": regular_interval_days,
+            "is_regular": regular_interval_days is not None,
+            "is_recent": is_recent,
+        })
+        return usage
+
+    async def delete_list(self, list_id: int, force: bool = False) -> None:
+        if not force:
+            usage = await self.repo.get_remote_download_stats(
+                list_id,
+                self.remote_download_retention_days,
+            )
+            usage = self._build_remote_download_usage(usage)
+
+            if usage["is_regular"] or usage["is_recent"]:
+                raise ListInUseError(usage)
+
         await self.repo.mark_for_deletion(list_id, DELETION_GRACE_MINUTES)
 
     async def publish_version(self, list_id: int, version: int) -> None:

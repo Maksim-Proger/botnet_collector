@@ -33,9 +33,10 @@ from project.module_ch_api_gateway.services.feed_list_service import (
     FeedListService,
     ListArchivedError,
     ListBusyError,
+    ListInUseError,
     SourceUnavailableError,
     build_items_from_values,
-    check_source_size,
+    check_source_size
 )
 
 from project.module_ch_api_gateway.services.reputation_calc_service import CalcBusyError
@@ -382,19 +383,37 @@ async def set_feed_list_status(
 @router.delete("/{list_id}")
 async def delete_feed_list(
         list_id: int,
+        force: bool =Query(False),
         service: FeedListService = Depends(get_feed_list_service),
         user=Depends(get_interactive_user),
 ):
     _require_db(service)
     meta = await _get_list_or_404(service, list_id)
     _reject_system(meta)
+
     if meta["busy"]:
         raise HTTPException(
             status_code=409,
             detail="Список ещё обрабатывается, дождитесь завершения",
         )
-    await service.delete_list(list_id)
-    logger.info("action=feed_list_deleted id=%d user=%s", list_id, _user_key(user))
+
+    try:
+        await service.delete_list(list_id, force=force)
+    except ListInUseError as e:
+        raise HTTPException(
+            status_code=409,
+            detail={
+                "code": "feed_list_regularly_downloaded",
+                "message": "Список недавно выгружался или выгружается регулярно, требуется подтверждение",
+                "usage": e.usage,
+            },
+        )
+
+    logger.info(
+        "action=feed_list_deleted id=%d user=%s force=%s",
+        list_id, _user_key(user), force,
+    )
+
     return {"ok": True}
 
 

@@ -87,6 +87,19 @@ async def remote_feed_list(
             )
             raise RuntimeError("Список отдан не полностью")
 
+        try:
+            await service.record_remote_download(
+                list_id,
+                version,
+                client,
+                who,
+            )
+        except Exception as e:
+            logger.error(
+                "action=remote_feed_list_stats_failed id=%d version=%d error=%s",
+                list_id, version, str(e),
+            )
+
         logger.info(
             "action=remote_feed_list status=success name=%s id=%d version=%d rows=%d client=%s user=%s",
             name, list_id, version, sent, client, who,

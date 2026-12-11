@@ -316,15 +316,19 @@ function renderExcludeFooter(container) {
 }
 
 export class FeedListApiError extends Error {
-    constructor(message, status) {
+    constructor(message, status, detail = null) {
         super(message);
         this.status = status;
+        this.detail = detail;
     }
 }
 
 function feedListErrorText(detail, status) {
     if (Array.isArray(detail)) {
         return detail.map(item => item.msg || JSON.stringify(item)).join("; ");
+    }
+    if (detail && typeof detail === "object") {
+        return detail.message || JSON.stringify(detail);
     }
     return detail || `HTTP ${status}`;
 }
@@ -339,7 +343,8 @@ async function feedListRequest(path, options = {}) {
         const result = await response.json().catch(() => ({}));
         throw new FeedListApiError(
             feedListErrorText(result.detail, response.status),
-            response.status
+            response.status,
+            result.detail
         );
     }
 
@@ -387,8 +392,10 @@ export function setFeedListStatus(listId, status) {
     });
 }
 
-export function deleteFeedList(listId) {
-    return feedListRequestJson(`/${listId}`, {
+export function deleteFeedList(listId, force = false) {
+    const query = force ? "?force=true" : "";
+
+    return feedListRequestJson(`/${listId}${query}`, {
         method: "DELETE",
     });
 }
