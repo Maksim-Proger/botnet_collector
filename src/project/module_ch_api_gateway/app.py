@@ -11,12 +11,14 @@ from project.module_ch_api_gateway.api.routers import clickhouse_router, auth_ro
 from project.module_ch_api_gateway.api.routers import remote_router
 from project.module_ch_api_gateway.api.routers import reputation_router
 from project.module_ch_api_gateway.api.routers import settings_router
+from project.module_ch_api_gateway.api.routers import overview_router
 from project.module_ch_api_gateway.infrastructure.clickhouse_client import ClickHouseClient
 from project.module_ch_api_gateway.infrastructure.clickhouse_stream_client import ClickHouseStreamClient
 from project.module_ch_api_gateway.infrastructure.db import DatabaseManager
 from project.module_ch_api_gateway.infrastructure.feed_list_mirror_client import FeedListMirrorClient
 from project.module_ch_api_gateway.infrastructure.feed_list_repo import FeedListRepository
 from project.module_ch_api_gateway.infrastructure.geoip_client import GeoIPClient
+from project.module_ch_api_gateway.infrastructure.overview_repo import OverviewRepository
 from project.module_ch_api_gateway.infrastructure.nats_client import NatsInfrastructure
 from project.module_ch_api_gateway.infrastructure.reputation_calc_client import ReputationCalcClient
 from project.module_ch_api_gateway.infrastructure.reputation_calc_repo import ReputationCalcRepository
@@ -28,6 +30,7 @@ from project.module_ch_api_gateway.services.feed_list_service import (
 )
 from project.module_ch_api_gateway.services.reputation_calc_service import ReputationCalcService
 from project.module_ch_api_gateway.services.reputation_service import ReputationService
+from project.module_ch_api_gateway.services.overview_service import OverviewService
 from project.module_ch_api_gateway.services.state_service import StateService
 from project.module_ch_api_gateway.services.user_service import UserService
 
@@ -120,6 +123,13 @@ def create_app(config: dict) -> FastAPI:
     )
     app.state.geoip_client.open()
 
+    app.state.overview_service = OverviewService(
+        app.state.ch_client,
+        OverviewRepository(app.state.db),
+        app.state.geoip_client,
+        [p["key"] for p in app.state.reputation_presets],
+    )
+
     app.state.auto_list_service = AutoListService(
         app.state.feed_list_service,
         ReputationService(app.state.ch_client, app.state.geoip_client, app.state.ch_stream_client),
@@ -153,5 +163,6 @@ def create_app(config: dict) -> FastAPI:
     app.include_router(feed_lists_router.router)
     app.include_router(remote_router.router)
     app.include_router(settings_router.router)
+    app.include_router(overview_router.router)
 
     return app

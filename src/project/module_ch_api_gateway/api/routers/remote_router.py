@@ -52,6 +52,15 @@ async def remote_feed_list(
         raise HTTPException(status_code=503, detail="БД временно недоступна")
 
     meta = await service.repo.get_catalog_row_by_name(name)
+
+    await request.app.state.overview_service.record_request(
+        kind="feed",
+        list_id=meta["id"] if meta is not None else None,
+        list_name=name,
+        client_ip=client,
+        username=who,
+    )
+
     if meta is None or meta["status"] != "active":
         logger.warning("action=remote_feed_list status=not_found name=%s client=%s user=%s", name, client, who)
         raise HTTPException(status_code=404, detail="Список не найден")
@@ -93,6 +102,7 @@ async def remote_feed_list(
                 version,
                 client,
                 who,
+                item_count,
             )
         except Exception as e:
             logger.error(

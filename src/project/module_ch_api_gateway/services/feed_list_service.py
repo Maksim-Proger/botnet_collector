@@ -307,6 +307,7 @@ class FeedListService:
             version: int,
             client_ip: str,
             username: str,
+            item_count: int,
     ) -> None:
         await self.repo.record_remote_download(
             list_id,
@@ -314,6 +315,7 @@ class FeedListService:
             client_ip,
             username,
             self.remote_download_retention_days,
+            item_count,
         )
 
     def _build_remote_download_usage(self, usage: dict) -> dict:
