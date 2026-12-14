@@ -79,6 +79,18 @@ export function collectFilters() {
     return filters;
 }
 
+export function setFilterFields(filters) {
+    repScoreFrom.value = filters.score_from ?? "";
+    repScoreTo.value = filters.score_to ?? "";
+    repIp.value = filters.ip || "";
+
+    repAsn.value = (filters.asn || []).join(", ");
+    repAsnExclude.checked = Boolean(filters.asn_exclude);
+
+    repCountry.value = (filters.country || []).join(", ");
+    repCountryExclude.checked = Boolean(filters.country_exclude);
+}
+
 export function resetFilterFields() {
     [repScoreFrom, repScoreTo, repIp, repAsn, repCountry].forEach(element => {
         element.value = "";

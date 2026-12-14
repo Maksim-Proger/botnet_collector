@@ -1,4 +1,4 @@
-import { DEMO_OVERVIEW } from './overview-demo.js';
+import * as Auth from './auth.js';
 
 export const RATING_PRESETS = ["general", "ru", "not_ru", "cis"];
 export const RISK_LEVELS = ["critical", "high", "bad", "suspicious"];
@@ -8,17 +8,30 @@ const GEO_LIMIT = 12;
 const FEEDS_LIMIT = 5;
 const BUCKET_MS = { "24h": 60 * 60 * 1000, "7d": 24 * 60 * 60 * 1000 };
 
+function errorText(detail, status) {
+    if (Array.isArray(detail)) {
+        return detail.map(item => item.msg || JSON.stringify(item)).join("; ");
+    }
+    if (detail && typeof detail === "object") {
+        return detail.message || JSON.stringify(detail);
+    }
+    return detail || `HTTP ${status}`;
+}
+
 export async function loadOverview(period) {
-    const data = DEMO_OVERVIEW.periods[period];
-    if (!data) throw new Error("Нет данных за выбранный период");
+    const params = new URLSearchParams({ period });
+    const response = await Auth.authFetch(
+        `${Auth.API_BASE}/api/overview?${params}`
+    );
+    const data = await response.json().catch(() => ({}));
+
+    if (!response.ok) {
+        throw new Error(errorText(data.detail, response.status));
+    }
+
     return {
         ...data,
         buckets: fillBuckets(data, BUCKET_MS[period]),
-        lastSeen: DEMO_OVERVIEW.lastSeen,
-        reputation: DEMO_OVERVIEW.reputation,
-        geo: DEMO_OVERVIEW.geo,
-        movement: DEMO_OVERVIEW.movement,
-        lists: DEMO_OVERVIEW.lists,
     };
 }
 

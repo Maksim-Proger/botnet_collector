@@ -13,7 +13,17 @@ import * as View from './reputation-view.js';
 const LOGIN_PAGE = '/templates/events.html';
 const PAGE_SIZE = 100;
 
-const calcId = new URLSearchParams(window.location.search).get("calc");
+const pageParams = new URLSearchParams(window.location.search);
+const calcId = pageParams.get("calc");
+
+const RISK_SCORES = {
+    highplus: { score_from: 60 },
+    critical: { score_from: 80 },
+    high: { score_from: 60, score_to: 79.9 },
+    bad: { score_from: 40, score_to: 59.9 },
+    suspicious: { score_from: 20, score_to: 39.9 },
+};
+
 const repExcludeLists = document.getElementById("repExcludeLists");
 const repPreset = document.getElementById("repPreset");
 
@@ -307,7 +317,43 @@ if (calcId) {
     loadCalcMeta();
 } else {
     View.showGeneralMode();
-    renderPresetOptions(repPreset);
+    await renderPresetOptions(repPreset);
+
+    const requestedPreset = pageParams.get("preset");
+    const preset = requestedPreset === "general" ? "" : requestedPreset;
+
+    if ([...repPreset.options].some(option => option.value === preset)) {
+        repPreset.value = preset;
+        currentPreset = preset;
+    }
+
+    const filters = {};
+    const risk = RISK_SCORES[pageParams.get("risk")];
+
+    if (risk) Object.assign(filters, risk);
+
+    const country = (pageParams.get("country") || "")
+        .split(",")
+        .map(value => value.trim().toUpperCase())
+        .filter(Boolean);
+
+    if (country.length) filters.country = country;
+
+    const asn = (pageParams.get("asn") || "")
+        .split(",")
+        .map(value => Number(value.trim()))
+        .filter(value => Number.isSafeInteger(value) && value > 0);
+
+    if (asn.length) filters.asn = asn;
+
+    View.setFilterFields(filters);
+    currentFilters = View.collectFilters();
+    View.updateFilterActive(currentFilters);
+
+    if (window.location.search) {
+        history.replaceState(null, "", window.location.pathname);
+    }
+
     checkRecalcStatus();
 }
 
