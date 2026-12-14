@@ -57,6 +57,15 @@ async def read_ch(
 ):
     f = filters or CHReadFilters()
 
+    if user.get("type") == "static":
+        await request.app.state.overview_service.record_request(
+            kind="data",
+            list_id=None,
+            list_name="",
+            client_ip=request.client.host if request.client else "-",
+            username=_user_key(user),
+        )
+
     if f.search_id:
         if not feed_service.is_available:
             raise HTTPException(status_code=503, detail="БД временно недоступна")
@@ -90,6 +99,16 @@ async def export_ch(
         user=Depends(get_current_user)
 ):
     f = filters or CHReadFilters()
+
+    if user.get("type") == "static":
+        await request.app.state.overview_service.record_request(
+            kind="data",
+            list_id=None,
+            list_name="",
+            client_ip=request.client.host if request.client else "-",
+            username=_user_key(user),
+        )
+
     _check_export_period(f)
 
     exclude_lists = await resolve_exclusions(request, f.exclude_list_ids)

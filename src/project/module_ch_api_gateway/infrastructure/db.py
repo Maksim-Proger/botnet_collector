@@ -140,10 +140,16 @@ CREATE TABLE IF NOT EXISTS feed_list_remote_downloads(
     id            BIGSERIAL PRIMARY KEY,
     list_id       INT NOT NULL REFERENCES feed_lists(id) ON DELETE CASCADE,
     version       INT NOT NULL,
+    item_count    BIGINT NOT NULL DEFAULT 0,
     client_ip     VARCHAR(64) NOT NULL,
     username      VARCHAR(150) NOT NULL,
     downloaded_at TIMESTAMPTZ NOT NULL DEFAULT now()
 );
+"""
+
+UPGRADE_FEED_LIST_REMOTE_DOWNLOADS_ITEM_COUNT = """
+ALTER TABLE feed_list_remote_downloads
+    ADD COLUMN IF NOT EXISTS item_count BIGINT NOT NULL DEFAULT 0;
 """
 
 CREATE_FEED_LIST_REMOTE_DOWNLOADS_LIST_TIME_INDEX = """
@@ -152,7 +158,30 @@ CREATE INDEX IF NOT EXISTS idx_feed_list_remote_downloads_list_time
 """
 
 CREATE_FEED_LIST_REMOTE_DOWNLOADS_TIME_INDEX = """
-CREATE INDEX IF NOT EXISTS idx_feed_list_remote_downloads_time ON feed_list_remote_downloads (downloaded_at);
+CREATE INDEX IF NOT EXISTS idx_feed_list_remote_downloads_time
+    ON feed_list_remote_downloads (downloaded_at);
+"""
+
+CREATE_OVERVIEW_REQUESTS_TABLE = """
+CREATE TABLE IF NOT EXISTS overview_requests (
+    id           BIGSERIAL PRIMARY KEY,
+    kind         VARCHAR(16) NOT NULL,
+    list_id      INT REFERENCES feed_lists(id) ON DELETE SET NULL,
+    list_name    VARCHAR(200) NOT NULL DEFAULT '',
+    client_ip    VARCHAR(64) NOT NULL,
+    username     VARCHAR(150) NOT NULL,
+    requested_at TIMESTAMPTZ NOT NULL DEFAULT now()
+);
+"""
+
+CREATE_OVERVIEW_REQUESTS_KIND_TIME_INDEX = """
+CREATE INDEX IF NOT EXISTS idx_overview_requests_kind_time
+    ON overview_requests (kind, requested_at DESC);
+"""
+
+CREATE_OVERVIEW_REQUESTS_TIME_INDEX = """
+CREATE INDEX IF NOT EXISTS idx_overview_requests_time
+    ON overview_requests (requested_at);
 """
 
 CREATE_SEARCH_SESSIONS_TABLE = """
@@ -406,8 +435,12 @@ class DatabaseManager:
             await conn.execute(CREATE_FEED_LIST_ITEMS_INDEX)
             await conn.execute(CREATE_FEED_LIST_ITEMS_NET_INDEX)
             await conn.execute(CREATE_FEED_LIST_REMOTE_DOWNLOADS_TABLE)
+            await conn.execute(UPGRADE_FEED_LIST_REMOTE_DOWNLOADS_ITEM_COUNT)
             await conn.execute(CREATE_FEED_LIST_REMOTE_DOWNLOADS_LIST_TIME_INDEX)
             await conn.execute(CREATE_FEED_LIST_REMOTE_DOWNLOADS_TIME_INDEX)
+            await conn.execute(CREATE_OVERVIEW_REQUESTS_TABLE)
+            await conn.execute(CREATE_OVERVIEW_REQUESTS_KIND_TIME_INDEX)
+            await conn.execute(CREATE_OVERVIEW_REQUESTS_TIME_INDEX)
             await conn.execute(CREATE_SEARCH_SESSIONS_TABLE)
             await conn.execute(CREATE_SEARCH_SESSION_ROWS_TABLE)
             for statement in UPGRADE_SEARCH_TABLES:

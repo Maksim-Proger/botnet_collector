@@ -145,7 +145,9 @@ function activityPanel(metric, lastSeen) {
                 <button type="button" class="header-action ${metric === "ip" ? "is-active" : ""}" data-metric="ip">IP</button>
             </div>
         </div>
-        <p class="overview-panel__meta">Последнее событие в ${formatTime(lastSeen)}</p>
+        <p class="overview-panel__meta">${lastSeen
+            ? `Последнее событие в ${formatTime(lastSeen)}`
+            : "События ещё не зафиксированы"}</p>
         <div class="overview-chart overview-chart--activity" id="activityChart"></div>
     </section>`;
 }

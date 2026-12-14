@@ -375,23 +375,24 @@ class FeedListRepository:
             client_ip: str,
             username: str,
             retention_days: int,
+            item_count: int,
     ) -> None:
         async with self.db.pool.acquire() as conn:
             async with conn.transaction():
                 await conn.execute(
                     """
                     INSERT INTO feed_list_remote_downloads
-                    (list_id, version, client_ip, username)
-                    VALUES ($1, $2, $3, $4)
+                    (list_id, version, client_ip, username, item_count)
+                    VALUES ($1, $2, $3, $4, $5)
                     """,
-                    list_id, version, client_ip, username,
+                    list_id, version, client_ip, username, item_count,
                 )
                 await conn.execute(
                     """
                     DELETE FROM feed_list_remote_downloads
                     WHERE downloaded_at < now() - make_interval(days => $1)
                     """,
-                    retention_days,
+                    max(retention_days, 35),
                 )
 
     async def get_remote_download_stats(
