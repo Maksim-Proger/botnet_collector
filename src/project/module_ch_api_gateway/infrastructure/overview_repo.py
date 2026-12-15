@@ -1,4 +1,4 @@
-from datetime import datetime
+from datetime import datetime, timedelta
 from typing import Optional
 
 from project.module_ch_api_gateway.infrastructure.db import DatabaseManager
@@ -44,7 +44,7 @@ class OverviewRepository:
             self,
             start: datetime,
             end: datetime,
-            interval: str,
+            interval: timedelta,
     ):
         async with self.db.pool.acquire() as conn:
             return await conn.fetch(
@@ -64,7 +64,7 @@ class OverviewRepository:
             self,
             start: datetime,
             end: datetime,
-            interval: str,
+            interval: timedelta,
     ):
         async with self.db.pool.acquire() as conn:
             return await conn.fetch(
