@@ -1,6 +1,5 @@
 import { escapeHtml } from './feed_lists_api.js';
 
-const loginPage = document.querySelector(".login-page");
 const appRoot = document.querySelector(".app");
 const container = document.getElementById("data-list");
 const paginationContainer = document.getElementById("pagination-container");
@@ -8,13 +7,7 @@ const selectionMeta = document.getElementById("eventsSelection");
 const btnSaveList = document.getElementById("btnSaveList");
 
 export function showApp() {
-    loginPage.classList.add("is-hidden");
     appRoot.classList.remove("is-hidden");
-}
-
-export function showLogin() {
-    appRoot.classList.add("is-hidden");
-    loginPage.classList.remove("is-hidden");
 }
 
 export function showMessage(text) {
@@ -27,15 +20,6 @@ export function openDialog(id) {
 
 export function closeDialog(id) {
     document.getElementById(id).close();
-}
-
-export function readLoginForm() {
-    const form = document.querySelector(".login-form");
-    return { login: form.elements["login"].value.trim(), password: form.elements["password"].value };
-}
-
-export function resetLoginForm() {
-    document.querySelector(".login-form").reset();
 }
 
 export function readDGForm() {

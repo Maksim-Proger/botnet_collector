@@ -1,5 +1,10 @@
 import * as Auth from './auth.js';
-import { initProfilePanel, refreshCurrentUser } from './app_shell.js';
+import {
+    initProfilePanel,
+    refreshCurrentUser,
+    requireAuthOrRedirect
+} from './app_shell.js';
+
 import {
     renderExcludeOptions,
     getCheckedExcludeIds,
@@ -11,6 +16,7 @@ import {
 import * as data from './events-data.js';
 import * as view from './events-view.js';
 
+const LOGIN_PAGE = '/templates/auth.html';
 const chExcludeLists = document.getElementById("chExcludeLists");
 const exportExcludeLists = document.getElementById("exportExcludeLists");
 
@@ -22,14 +28,11 @@ const state = {
     load: 0,
 };
 
-Auth.setSessionExpiredHandler(logout);
+Auth.setSessionExpiredHandler(() => window.location.replace(LOGIN_PAGE));
+requireAuthOrRedirect();
 initProfilePanel({ onLogout: logout });
 
-if (Auth.isAuthenticated()) {
-    openApp();
-} else {
-    logout();
-}
+openApp();
 
 function openApp() {
     view.showApp();
@@ -44,8 +47,8 @@ function openApp() {
 }
 
 async function logout() {
-    view.showLogin();
     await Auth.logout();
+    window.location.replace(LOGIN_PAGE);
 }
 
 function applyFilters() {
@@ -85,23 +88,6 @@ function goToPage(page) {
     view.scrollToTop();
     loadEvents(page);
 }
-
-document.querySelector(".login-form").addEventListener("submit", async (e) => {
-    e.preventDefault();
-    const { login, password } = view.readLoginForm();
-    try {
-        const success = await Auth.login(login, password);
-        if (success) {
-            openApp();
-            view.resetLoginForm();
-        } else {
-            view.showMessage("Ошибка: Неверный логин или пароль");
-        }
-    } catch (err) {
-        console.error(err);
-        view.showMessage("Сервер недоступен");
-    }
-});
 
 document.getElementById("btnCH").addEventListener("click", () => {
     view.openDialog("rchFilterDialog");
