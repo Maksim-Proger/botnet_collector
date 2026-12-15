@@ -9,7 +9,7 @@ import {
 } from './users-data.js';
 import * as View from './users-view.js';
 
-const LOGIN_PAGE = '/templates/events.html';
+const LOGIN_PAGE = '/templates/auth.html';
 
 let changePwdUsername = "";
 

@@ -3,7 +3,7 @@ import { initProfilePanel, requireAuthOrRedirect } from './app_shell.js';
 import * as data from './overview-data.js';
 import * as view from './overview-view.js';
 
-const LOGIN_PAGE = '/templates/events.html';
+const LOGIN_PAGE = '/templates/auth.html';
 const content = document.getElementById("overviewContent");
 
 const state = {

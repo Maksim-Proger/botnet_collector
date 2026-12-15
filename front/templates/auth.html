@@ -1,0 +1,50 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <title>Вход — Servicepipe</title>
+    <link rel="icon" type="image/svg+xml" href="../style/logo/logo_sign.svg">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="../style/style.css">
+    <link rel="stylesheet" href="../style/auth.css">
+</head>
+<body>
+
+<main class="login-page is-hidden">
+    <section class="login-card">
+        <div class="login-logo">
+            <img src="../style/logo/logo_main.svg" alt="Servicepipe">
+        </div>
+
+        <form class="login-form">
+            <label class="login-field">
+                <span>Логин</span>
+                <input
+                    type="text"
+                    name="login"
+                    autocomplete="username"
+                    required
+                >
+            </label>
+
+            <label class="login-field">
+                <span>Пароль</span>
+                <input
+                    type="password"
+                    name="password"
+                    autocomplete="current-password"
+                    required
+                >
+            </label>
+
+            <button type="submit" class="login-button">Вход</button>
+            <p id="authError" class="login-error" role="alert"></p>
+        </form>
+    </section>
+</main>
+
+<script type="module" src="../scripts/auth-page.js"></script>
+</body>
+</html>
