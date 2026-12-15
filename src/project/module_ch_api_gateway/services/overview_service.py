@@ -107,7 +107,7 @@ class OverviewService:
             raise ValueError("period должен быть 24h или 7d")
 
         captured_at = datetime.now(timezone.utc)
-        end = captured_at.replace(minute=0, second=0, microsecond=0)
+        end = captured_at
         duration = PERIODS[period]
         start = end - duration
         bucket_seconds = BUCKET_SECONDS[period]
