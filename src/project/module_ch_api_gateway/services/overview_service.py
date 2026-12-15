@@ -111,7 +111,7 @@ class OverviewService:
         duration = PERIODS[period]
         start = end - duration
         bucket_seconds = BUCKET_SECONDS[period]
-        interval = f"{bucket_seconds} seconds"
+        interval = timedelta(seconds=bucket_seconds)
 
         (
             event_data,
