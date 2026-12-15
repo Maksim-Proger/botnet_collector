@@ -1,3 +1,4 @@
+import { initOverviewActions } from './overview-actions.js';
 import * as Auth from './auth.js';
 import { initProfilePanel, requireAuthOrRedirect } from './app_shell.js';
 import * as data from './overview-data.js';
@@ -26,6 +27,8 @@ initProfilePanel({
         window.location.replace(LOGIN_PAGE);
     },
 });
+
+initOverviewActions();
 
 loadPeriod(state.period);
 
