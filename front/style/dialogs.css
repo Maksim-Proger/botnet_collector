@@ -1,0 +1,49 @@
+.file-upload-wrapper {
+    margin: 12px 0 20px;
+}
+
+.file-upload-wrapper input {
+    width: 100%;
+}
+
+.events-warning {
+    color: #dc2626;
+    font-size: 13px;
+    margin: 0 0 10px 0;
+}
+
+.date-time-row {
+    display: flex;
+    gap: 10px;
+    align-items: center;
+}
+
+.date-time-row input {
+    flex: 2;
+}
+
+.export-options {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    margin-bottom: 15px;
+}
+
+#uploadDialog .format-options,
+#exportDialog .format-options {
+    margin-bottom: 15px;
+}
+
+#uploadDialog .dialog-actions {
+    margin-top: 10px;
+}
+
+#rchFilterDialog .dialog-actions,
+#saveListDialog .dialog-actions,
+#dgFilterDialog .dialog-actions {
+    margin-top: 15px;
+}
+
+#dgFilterDialog .radio-option {
+    margin-bottom: 10px;
+}

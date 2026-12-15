@@ -9,7 +9,9 @@
     <link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700&display=swap" rel="stylesheet">
     <link rel="stylesheet" href="../style/style.css">
     <link rel="stylesheet" href="../style/overview.css">
+    <link rel="stylesheet" href="../style/dialogs.css">
     <script src="https://cdnjs.cloudflare.com/ajax/libs/echarts/5.6.0/echarts.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.17.5/xlsx.full.min.js"></script>
 </head>
 <body>
 
@@ -53,8 +55,12 @@
         </div>
 
         <button class="action" onclick="window.location.href='/templates/events.html'">События</button>
+        <button class="action" id="btnDG">Получить данные из DG</button>
+        <button class="action" id="btnUpload">Добавить данные</button>
+        <button class="action" id="btnExport">Экспорт данных</button>
         <button class="action" onclick="window.location.href='/templates/reputation.html'">Репутация IP</button>
         <button class="action" onclick="window.location.href='/templates/feed_lists.html'">Фид-листы</button>
+        <button class="action" id="btnUsers" onclick="window.location.href='/templates/users.html'">Пользователи</button>
     </div>
 
     <div class="content">
@@ -71,6 +77,158 @@
         </div>
     </div>
 </div>
+
+<dialog id="dgFilterDialog" class="modern-dialog">
+    <div class="dialog-content">
+        <h3>Параметры запроса к DosGate</h3>
+
+        <label class="login-field">
+            <span>Профиль (Name)</span>
+            <input type="text" id="dgName" value="feed-gen" placeholder="Введите имя профиля">
+        </label>
+
+        <hr class="menu-divider">
+
+        <label class="login-field">
+            <span>ID</span>
+            <input type="text" id="dgId" value="201">
+        </label>
+
+        <hr class="menu-divider">
+
+        <label class="radio-option">
+            <input type="checkbox" id="dgFilterExpired">
+            <span>Фильтровать просроченные записи</span>
+        </label>
+
+        <div class="dialog-actions">
+            <button class="secondary-button" onclick="this.closest('dialog').close()">Отмена</button>
+            <button class="primary-button" id="btnApplyDGFilters">Отправить запрос</button>
+        </div>
+    </div>
+</dialog>
+
+<dialog id="exportDialog" class="modern-dialog">
+    <div class="dialog-content">
+        <h3>Экспорт данных</h3>
+
+        <label class="login-field">
+            <span>Дата</span>
+            <input type="date" id="exportFilterDate">
+        </label>
+
+        <hr class="menu-divider">
+
+        <label class="login-field">
+            <span>С (Дата и Время)</span>
+            <span class="date-time-row">
+                <input type="date" id="exportFilterDateFrom">
+                <input type="time" id="exportFilterTimeFrom" step="1">
+                <button type="button" class="secondary-button" onclick="document.getElementById('exportFilterTimeFrom').value=''" title="Очистить время">×</button>
+            </span>
+        </label>
+
+        <label class="login-field">
+            <span>По (Дата и Время)</span>
+            <span class="date-time-row">
+                <input type="date" id="exportFilterDateTo">
+                <input type="time" id="exportFilterTimeTo" step="1">
+                <button type="button" class="secondary-button" onclick="document.getElementById('exportFilterTimeTo').value=''" title="Очистить время">×</button>
+            </span>
+        </label>
+
+        <p id="exportPeriodWarning" class="events-warning is-hidden">
+            Период не может превышать 7 суток. Скорректируйте даты.
+        </p>
+
+        <hr class="menu-divider">
+
+        <label class="login-field">
+            <span>IP адрес</span>
+            <input type="text" id="exportFilterIP" placeholder="например 192.168.1.1">
+        </label>
+
+        <label class="login-field">
+            <span>Источник</span>
+            <input type="text" id="exportFilterSource" placeholder="например ipban">
+        </label>
+
+        <label class="login-field">
+            <span>Профиль</span>
+            <input type="text" id="exportFilterProfile" placeholder="название профиля">
+        </label>
+
+        <hr class="menu-divider">
+
+        <div class="export-options">
+            <label class="radio-option">
+                <input type="checkbox" id="exportUniqueIPs">
+                <span>Только уникальные IP</span>
+            </label>
+            <label class="radio-option">
+                <input type="checkbox" id="exportOnlyIPField">
+                <span>Только поле с IP адресом</span>
+            </label>
+        </div>
+
+        <label class="login-field">
+            <span>Исключить IP из фид-листов</span>
+        </label>
+        <div id="exportExcludeLists" class="exclude-lists">Загрузка...</div>
+
+        <div class="format-options">
+            <label class="radio-option">
+                <input type="radio" name="exportFormat" value="xlsx" checked>
+                <span>XLSX (Excel)</span>
+            </label>
+            <label class="radio-option">
+                <input type="radio" name="exportFormat" value="txt">
+                <span>TXT (IP-адреса построчно)</span>
+            </label>
+        </div>
+
+        <div class="dialog-actions">
+            <button class="secondary-button" onclick="this.closest('dialog').close()">Отмена</button>
+            <button class="primary-button" id="btnConfirmExport">Экспорт</button>
+        </div>
+    </div>
+</dialog>
+
+<dialog id="uploadDialog" class="modern-dialog">
+    <div class="dialog-content">
+        <h3>Загрузка файла</h3>
+
+        <div class="format-options">
+            <label class="radio-option">
+                <input type="radio" name="uploadFormat" value="xlsx" checked>
+                <span>XLSX (Excel)</span>
+            </label>
+            <label class="radio-option">
+                <input type="radio" name="uploadFormat" value="txt">
+                <span>TXT (IP-адреса)</span>
+            </label>
+        </div>
+
+        <label class="login-field">
+            <span>Источник</span>
+            <input type="text" id="uploadSource" placeholder="например dosgate или ipban">
+        </label>
+
+        <label class="login-field">
+            <span>Профиль</span>
+            <input type="text" id="uploadProfile" placeholder="необязательно">
+        </label>
+
+        <div class="file-upload-wrapper">
+            <input type="file" id="fileInput" accept=".xlsx">
+        </div>
+
+        <div class="dialog-actions">
+            <button class="secondary-button" onclick="this.closest('dialog').close()">Отмена</button>
+            <button class="primary-button" id="btnUploadFile">Загрузить</button>
+        </div>
+    </div>
+</dialog>
 
 <dialog id="changeMyPasswordDialog" class="modern-dialog">
     <div class="dialog-content">
