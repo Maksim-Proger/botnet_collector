@@ -20,15 +20,18 @@ async def get_overview(
         service: OverviewService = Depends(get_overview_service),
         user=Depends(get_current_user),
 ):
-    if not service.repo.is_connected:
-        raise HTTPException(status_code=503, detail="БД временно недоступна")
-
     try:
         return await service.get_overview(period)
+    except LookupError as e:
+        raise HTTPException(status_code=503, detail=str(e))
     except ValueError as e:
         raise HTTPException(status_code=400, detail=str(e))
     except Exception as e:
-        logger.error("action=overview_failed period=%s error=%s", period, str(e))
+        logger.error(
+            "action=overview_failed period=%s error=%s",
+            period,
+            str(e),
+        )
         raise HTTPException(
             status_code=503,
             detail="Источник данных временно недоступен",

@@ -63,10 +63,14 @@ def create_app(config: dict) -> FastAPI:
         cleanup_task = asyncio.create_task(rate_limit_cleanup_loop(app_main.state))
         search_cleanup_task = asyncio.create_task(search_cleanup_loop(app_main.state.feed_list_service.repo))
         mirror_sync_task = asyncio.create_task(mirror_sync_loop(app_main.state.feed_list_service))
-        auto_lists_task = asyncio.create_task(auto_lists_loop(app_main.state.auto_list_service))
+        auto_lists_task = asyncio.create_task(
+            auto_lists_loop(app_main.state.auto_list_service)
+        )
+        app_main.state.overview_service.start_cache()
         try:
             yield
         finally:
+            await app_main.state.overview_service.stop_cache()
             cleanup_task.cancel()
             search_cleanup_task.cancel()
             mirror_sync_task.cancel()
