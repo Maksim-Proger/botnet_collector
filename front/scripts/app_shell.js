@@ -2,6 +2,20 @@ import * as Auth from './auth.js';
 
 const LOGIN_PAGE = '/templates/auth.html';
 
+function requestErrorText(detail) {
+    if (Array.isArray(detail)) {
+        return detail
+            .map(item => item?.msg || "Некорректные данные")
+            .join("; ");
+    }
+
+    if (detail && typeof detail === "object") {
+        return detail.msg || detail.message || "Ошибка в переданных данных";
+    }
+
+    return detail || "Ошибка";
+}
+
 export function requireAuthOrRedirect() {
     if (!Auth.isAuthenticated()) {
         window.location.replace(LOGIN_PAGE);
@@ -93,7 +107,7 @@ function initPasswordDialog(closeMenu) {
                 dialog.close();
             } else {
                 const err = await response.json();
-                warning.textContent = err.detail || "Ошибка";
+                warning.textContent = requestErrorText(err.detail);
                 warning.style.display = "block";
             }
         } catch (e) {
