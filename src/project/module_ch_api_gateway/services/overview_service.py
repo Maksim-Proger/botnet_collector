@@ -1,5 +1,6 @@
 import asyncio
 import logging
+import time
 from datetime import datetime, timedelta, timezone
 
 from project.module_ch_api_gateway.infrastructure.overview_repo import OverviewRepository
@@ -15,6 +16,9 @@ BUCKET_SECONDS = {
     "24h": 3600,
     "7d": 86400,
 }
+
+CACHE_REFRESH_SECONDS = 300
+CACHE_INITIAL_RETRY_SECONDS = 60
 
 
 def _int(value) -> int:
@@ -75,6 +79,8 @@ class OverviewService:
         self.repo = repo
         self.geoip_client = geoip_client
         self.preset_keys = ["general", *preset_keys]
+        self._cache = {}
+        self._cache_task = None
 
     async def _rows(self, query: str) -> list[dict]:
         result = await self.ch_client.fetch_json(query)
@@ -103,6 +109,84 @@ class OverviewService:
             )
 
     async def get_overview(self, period: str) -> dict:
+        if period not in PERIODS:
+            raise ValueError("period должен быть 24h или 7d")
+
+        try:
+            return self._cache[period]
+        except KeyError:
+            raise LookupError(
+                "Обзор ещё загружается, повторите запрос позже"
+            ) from None
+
+    def start_cache(self) -> None:
+        if self._cache_task is not None:
+            return
+
+        self._cache_task = asyncio.create_task(
+            self._cache_loop(),
+            name="overview-cache",
+        )
+
+    async def stop_cache(self) -> None:
+        task = self._cache_task
+        if task is None:
+            return
+
+        self._cache_task = None
+        task.cancel()
+
+        try:
+            await task
+        except asyncio.CancelledError:
+            pass
+
+    async def _cache_loop(self) -> None:
+        next_attempt = {period: 0.0 for period in PERIODS}
+
+        while True:
+            for period in PERIODS:
+                if time.monotonic() < next_attempt[period]:
+                    continue
+
+                try:
+                    overview = await self._build_overview(period)
+                except asyncio.CancelledError:
+                    raise
+                except Exception as e:
+                    delay = (
+                        CACHE_INITIAL_RETRY_SECONDS
+                        if period not in self._cache
+                        else CACHE_REFRESH_SECONDS
+                    )
+                    logger.error(
+                        "action=overview_cache_refresh_failed period=%s "
+                        "retry_in_sec=%d cached=%s error=%s",
+                        period,
+                        delay,
+                        period in self._cache,
+                        str(e),
+                    )
+                else:
+                    self._cache[period] = overview
+                    delay = CACHE_REFRESH_SECONDS
+                    logger.info(
+                        "action=overview_cache_refreshed period=%s "
+                        "captured_at=%s",
+                        period,
+                        overview["capturedAt"],
+                    )
+
+                next_attempt[period] = time.monotonic() + delay
+
+            await asyncio.sleep(
+                max(
+                    1.0,
+                    min(next_attempt.values()) - time.monotonic(),
+                )
+            )
+
+    async def _build_overview(self, period: str) -> dict:
         if period not in PERIODS:
             raise ValueError("period должен быть 24h или 7d")
 
