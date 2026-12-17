@@ -9,6 +9,7 @@
     <link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700&display=swap" rel="stylesheet">
     <link rel="stylesheet" href="../style/style.css">
     <link rel="stylesheet" href="../style/feed_lists.css">
+    <link rel="stylesheet" href="../style/dialogs.css">
 </head>
 <body>
 
@@ -159,22 +160,33 @@
                 <span>Дата</span>
                 <input type="date" id="appendChDate">
             </label>
+
             <label class="login-field">
                 <span>Период с</span>
-                <input type="date" id="appendChDateFrom">
+                <span class="date-time-row">
+                    <input type="date" id="appendChDateFrom">
+                    <input type="time" id="appendChTimeFrom" step="1">
+                </span>
             </label>
+
             <label class="login-field">
                 <span>Период по</span>
-                <input type="date" id="appendChDateTo">
+                <span class="date-time-row">
+                    <input type="date" id="appendChDateTo">
+                    <input type="time" id="appendChTimeTo" step="1">
+                </span>
             </label>
+
             <label class="login-field">
                 <span>IP адрес</span>
                 <input type="text" id="appendChIp" placeholder="например 192.168.1.1">
             </label>
+
             <label class="login-field">
                 <span>Источник</span>
                 <input type="text" id="appendChSource" placeholder="например dosgate">
             </label>
+
             <label class="login-field">
                 <span>Профиль</span>
                 <input type="text" id="appendChProfile" placeholder="название профиля">

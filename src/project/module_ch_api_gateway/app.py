@@ -33,6 +33,9 @@ from project.module_ch_api_gateway.services.reputation_service import Reputation
 from project.module_ch_api_gateway.services.overview_service import OverviewService
 from project.module_ch_api_gateway.services.state_service import StateService
 from project.module_ch_api_gateway.services.user_service import UserService
+from fastapi.encoders import jsonable_encoder
+from fastapi.exceptions import RequestValidationError
+
 
 logger = logging.getLogger("ch-api-gateway")
 
@@ -145,6 +148,25 @@ def create_app(config: dict) -> FastAPI:
         allow_methods=config["cors"]["allow_methods"],
         allow_headers=config["cors"]["allow_headers"],
     )
+
+    @app.exception_handler(RequestValidationError)
+    async def validation_exception_handler(
+            request: Request,
+            exc: RequestValidationError,
+    ):
+        details = [
+            {
+                key: value
+                for key, value in error.items()
+                if key != "input"
+            }
+            for error in exc.errors()
+        ]
+
+        return JSONResponse(
+            status_code=422,
+            content={"detail": jsonable_encoder(details)},
+        )
 
     @app.exception_handler(Exception)
     async def global_exception_handler(request: Request, exc: Exception):

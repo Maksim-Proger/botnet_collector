@@ -3,12 +3,26 @@ import * as Auth from './auth.js';
 const USERS_URL = `${Auth.API_BASE}/api/users`;
 export class ApiError extends Error {}
 
+function errorText(detail, status) {
+    if (Array.isArray(detail)) {
+        return detail
+            .map(item => item.msg || JSON.stringify(item))
+            .join("; ");
+    }
+
+    if (detail && typeof detail === "object") {
+        return detail.msg || detail.message || JSON.stringify(detail);
+    }
+
+    return detail || `HTTP ${status}`;
+}
+
 async function request(path, options = {}) {
     const response = await Auth.authFetch(`${USERS_URL}${path}`, options);
     const result = await response.json().catch(() => ({}));
 
     if (!response.ok) {
-        throw new ApiError(result.detail || `HTTP ${response.status}`);
+        throw new ApiError(errorText(result.detail, response.status));
     }
 
     return result;

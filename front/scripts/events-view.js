@@ -109,8 +109,8 @@ function selectionText(filters, total) {
     return parts.join(", ");
 }
 
-export function renderLoading(filters) {
-    selectionMeta.textContent = selectionText(filters, null);
+export function renderLoading(filters, total = null) {
+    selectionMeta.textContent = selectionText(filters, total);
     container.innerHTML = '<p class="events-message">Загрузка...</p>';
     paginationContainer.innerHTML = "";
 }

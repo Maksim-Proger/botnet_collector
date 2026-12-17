@@ -24,6 +24,7 @@ const state = {
     filters: {},
     page: 1,
     totalPages: 1,
+    total: null,
     searchId: null,
     load: 0,
 };
@@ -56,30 +57,48 @@ function applyFilters() {
         ...data.buildFilters(view.readFilterForm("filter")),
         exclude_list_ids: getCheckedExcludeIds(chExcludeLists),
     };
+    state.total = null;
     state.searchId = null;
     loadEvents(1);
 }
 
 async function loadEvents(page) {
     const load = ++state.load;
-    view.renderLoading(state.filters);
+    view.renderLoading(state.filters, state.total);
     state.page = page;
+
     try {
-        const result = await data.readEvents({ filters: state.filters, searchId: state.searchId, page });
+        const result = await data.readEvents({
+            filters: state.filters,
+            searchId: state.searchId,
+            page,
+        });
+
         if (load !== state.load) return;
+
         state.searchId = result.searchId;
-        if (result.totalPages != null) state.totalPages = result.totalPages;
+
+        if (result.totalPages != null) {
+            state.totalPages = result.totalPages;
+        }
+
+        if (result.total != null) {
+            state.total = result.total;
+        }
+
         view.renderEvents({
             rows: result.rows,
             page: result.page,
             totalPages: state.totalPages,
-            total: result.total,
+            total: state.total,
             filters: state.filters,
             onPage: goToPage,
         });
     } catch (e) {
         if (e.message === "Unauthorized" || load !== state.load) return;
-        if (e.message.includes("Списки не найдены")) state.filters.exclude_list_ids = [];
+        if (e.message.includes("Списки не найдены")) {
+            state.filters.exclude_list_ids = [];
+        }
         view.renderError(e.message);
     }
 }

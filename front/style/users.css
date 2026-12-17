@@ -1,3 +1,8 @@
 #users-list {
     padding: 20px;
 }
+
+#changePasswordDialog .dialog-actions,
+#changeMyPasswordDialog .dialog-actions {
+    margin-top: 16px;
+}

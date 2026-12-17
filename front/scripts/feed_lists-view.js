@@ -575,6 +575,11 @@ function appendFilterValue(id) {
     return document.getElementById(id).value.trim();
 }
 
+function appendPeriodTime(id, fallback) {
+    const value = appendFilterValue(id) || fallback;
+    return value.length === 5 ? `${value}:00` : value;
+}
+
 function fillAppendCalc(source, profile) {
     const known = source === "ipban" ? "ipban" : "dosgate";
     document.querySelector(
@@ -645,16 +650,26 @@ export function fillAppendForm(source, filters, calc) {
     ).checked = true;
 
     const filter = filters || {};
+    const periodFrom =
+        filter.period?.from ?? filter.period?.from_date ?? "";
+    const periodTo =
+        filter.period?.to ?? filter.period?.to_date ?? "";
+
     document.getElementById("appendManualValues").value = "";
 
     document.getElementById("appendChDate").value =
         (filter.blocked_at || "").split(" ")[0];
+
     document.getElementById("appendChDateFrom").value =
-        (filter.period?.from ?? filter.period?.from_date ?? "")
-            .split(" ")[0];
+        periodFrom.split(" ")[0];
+    document.getElementById("appendChTimeFrom").value =
+        periodFrom.split(" ")[1] || "00:00:00";
+
     document.getElementById("appendChDateTo").value =
-        (filter.period?.to ?? filter.period?.to_date ?? "")
-            .split(" ")[0];
+        periodTo.split(" ")[0];
+    document.getElementById("appendChTimeTo").value =
+        periodTo.split(" ")[1] || "23:59:59";
+
     document.getElementById("appendChIp").value = filter.ip || "";
     document.getElementById("appendChSource").value = filter.source || "";
     document.getElementById("appendChProfile").value = filter.profile || "";
@@ -724,8 +739,16 @@ export function collectAppendPayload() {
 
         if (from || to) {
             filters.period = {};
-            if (from) filters.period.from = `${from} 00:00:00`;
-            if (to) filters.period.to = `${to} 23:59:59`;
+
+            if (from) {
+                filters.period.from =
+                    `${from} ${appendPeriodTime("appendChTimeFrom", "00:00:00")}`;
+            }
+
+            if (to) {
+                filters.period.to =
+                    `${to} ${appendPeriodTime("appendChTimeTo", "23:59:59")}`;
+            }
         }
 
         if (appendFilterValue("appendChIp")) {
