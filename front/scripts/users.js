@@ -51,6 +51,11 @@ document.getElementById("btnConfirmChangePassword").addEventListener(
             return;
         }
 
+        if (newPassword.length < 4) {
+            alert("Пароль должен содержать не менее 4 символов");
+            return;
+        }
+
         try {
             await changeUserPassword(changePwdUsername, newPassword);
             alert("Пароль изменён");
@@ -89,6 +94,11 @@ document.getElementById("btnCreateUser").addEventListener(
 
         if (!username || !password) {
             alert("Заполните все поля");
+            return;
+        }
+
+        if (password.length < 4) {
+            alert("Пароль должен содержать не менее 4 символов");
             return;
         }
 

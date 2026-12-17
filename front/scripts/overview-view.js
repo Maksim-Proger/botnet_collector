@@ -30,15 +30,27 @@ function formatNumber(value) {
 }
 
 function formatTime(value) {
-    return new Date(value).toLocaleTimeString("ru-RU", { hour: "2-digit", minute: "2-digit" });
+    return new Date(value).toLocaleTimeString("ru-RU", {
+        hour: "2-digit",
+        minute: "2-digit",
+        timeZone: "UTC",
+    });
 }
 
 function formatDate(value) {
-    return new Date(value).toLocaleDateString("ru-RU", { day: "numeric", month: "short" });
+    return new Date(value).toLocaleDateString("ru-RU", {
+        day: "numeric",
+        month: "short",
+        timeZone: "UTC",
+    });
 }
 
 function formatDay(value) {
-    return new Date(value).toLocaleDateString("ru-RU", { day: "2-digit", month: "2-digit" });
+    return new Date(value).toLocaleDateString("ru-RU", {
+        day: "2-digit",
+        month: "2-digit",
+        timeZone: "UTC",
+    });
 }
 
 function formatRange(start, end) {
