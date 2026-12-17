@@ -40,6 +40,7 @@ let currentItemsTotalPages = 1;
 const selectedItemValues = new Set();
 
 let appendListId = null;
+let appendLoad = 0;
 let searchDebounce = null;
 let refreshTimer = null;
 let ipSearchDebounce = null;
@@ -569,7 +570,9 @@ window.restoreVersion = async (listId, version) => {
 };
 
 window.openAppendDialog = async listId => {
+    const load = ++appendLoad;
     appendListId = listId;
+
     View.setAppendTitle(
         listId,
         listsById.get(listId)?.name
@@ -581,14 +584,23 @@ window.openAppendDialog = async listId => {
     const presetsLoaded = renderPresetOptions(appendRepPreset);
 
     View.resetAppendExcludeNote();
+    View.setAppendBusy(true, "Загрузка...");
     renderExcludeOptions(appendExcludeLists, []).catch(() => {});
     View.showAppendDialog();
 
     try {
         const card = await Data.fetchFeedListCard(listId);
-        const applied = card.source_filters;
 
-        if (!applied || !applied.source || appendListId !== listId) return;
+        if (load !== appendLoad || appendListId !== listId) return;
+
+        const applied = card.source_filters;
+        if (!applied || !applied.source) return;
+
+        const appliedFilters =
+            applied.filters
+            ?? applied.blocked_ips_filters
+            ?? applied.reputation_filters
+            ?? applied;
 
         View.setupAppendSources(card);
 
@@ -597,25 +609,35 @@ window.openAppendDialog = async listId => {
 
         View.fillAppendForm(
             builtFromCalc ? "reputation_calc" : applied.source,
-            applied.filters,
+            appliedFilters,
             applied.calc
         );
 
         await presetsLoaded;
-        if (appendListId !== listId) return;
+        if (load !== appendLoad || appendListId !== listId) return;
 
-        View.selectPreset(applied.filters?.preset);
+        View.selectPreset(appliedFilters?.preset);
 
-        const appliedIds = applied.filters?.exclude_list_ids || [];
+        const appliedIds = appliedFilters?.exclude_list_ids || [];
         const keptIds = await Data.filterActiveExcludeIds(appliedIds);
 
-        if (appendListId !== listId) return;
+        if (load !== appendLoad || appendListId !== listId) return;
 
-        renderExcludeOptions(appendExcludeLists, keptIds).catch(() => {});
+        await renderExcludeOptions(appendExcludeLists, keptIds);
+
+        if (load !== appendLoad || appendListId !== listId) return;
+
         View.showAppendExcludeNote(appliedIds.length - keptIds.length);
     } catch (error) {
+        if (load !== appendLoad) return;
+
         if (error.message !== "Unauthorized") {
             alert(`Не удалось загрузить фильтры списка: ${error.message}`);
+            View.closeAppendDialog();
+        }
+    } finally {
+        if (load === appendLoad) {
+            View.setAppendBusy(false);
         }
     }
 };

@@ -206,7 +206,13 @@ document.getElementById("btnConfirmExport").addEventListener("click", async () =
             view.showMessage("По заданным фильтрам данных не найдено.");
             return;
         }
-        view.downloadRows(onlyIPField ? rows.map(row => ({ ip_address: row.ip_address })) : rows, format);
+        view.downloadRows(
+            onlyIPField
+                ? rows.map(row => ({ ip_address: row.ip_address }))
+                : rows,
+            format,
+            !onlyIPField
+        );
         view.closeDialog("exportDialog");
     } catch (e) {
         if (e.message !== "Unauthorized") view.showMessage(`Ошибка экспорта: ${e.message}`);

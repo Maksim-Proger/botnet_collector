@@ -139,29 +139,29 @@ class ClickHouseService:
 
     async def get_blocked_ips(self, filters: CHReadFilters):
         data_query = self._build_blocked_ips_query(filters)
-        need_count = filters.page == 1
 
         try:
             data_res = await self.client.fetch_json(data_query)
-            data = data_res.get("data", [])
+            count_res = await self.client.fetch_json(
+                self._build_count_query(filters)
+            )
 
-            if need_count:
-                count_res = await self.client.fetch_json(self._build_count_query(filters))
-                total = int(count_res["data"][0]["total"])
-            else:
-                total = None
+            data = data_res.get("data", [])
+            total = int(count_res["data"][0]["total"])
 
         except Exception as e:
             logger.error("action=ch_fetch_failed error=%s", str(e))
-            data, total = [], 0 if need_count else None
+            data, total = [], 0
 
         return {
             "data": data,
             "total": total,
             "page": filters.page,
             "page_size": filters.page_size,
-            "total_pages": None if total is None
-            else (total + filters.page_size - 1) // filters.page_size if total > 0 else 1
+            "total_pages": (
+                (total + filters.page_size - 1) // filters.page_size
+                if total > 0 else 1
+            ),
         }
 
     async def get_simple_ips(self, filters: CHSimpleFilters) -> list:

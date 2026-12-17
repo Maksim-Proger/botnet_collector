@@ -832,9 +832,9 @@ export function closeAppendDialog() {
     appendDialog.close();
 }
 
-export function setAppendBusy(busy) {
+export function setAppendBusy(busy, text = "Добавление...") {
     btnConfirmAppend.disabled = busy;
-    btnConfirmAppend.textContent = busy ? "Добавление..." : "Добавить";
+    btnConfirmAppend.textContent = busy ? text : "Добавить";
 }
 
 export function resetAppendExcludeNote() {

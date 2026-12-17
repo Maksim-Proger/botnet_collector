@@ -169,7 +169,7 @@ export function setButton(id, disabled, text) {
     button.textContent = text;
 }
 
-export function downloadRows(rows, format) {
+export function downloadRows(rows, format, withHeader = true) {
     if (format === "xlsx") {
         const ws = XLSX.utils.json_to_sheet(rows);
         const wb = XLSX.utils.book_new();
@@ -177,11 +177,20 @@ export function downloadRows(rows, format) {
         XLSX.writeFile(wb, "export.xlsx");
         return;
     }
+
     const headers = Object.keys(rows[0]).join("\t");
-    const lines = rows.map(row => Object.values(row).map(v => v ?? "").join("\t"));
-    const blob = new Blob([[headers, ...lines].join("\n")], { type: "text/plain" });
+    const lines = rows.map(
+        row => Object.values(row).map(value => value ?? "").join("\t")
+    );
+    const output = withHeader ? [headers, ...lines] : lines;
+
+    const blob = new Blob(
+        [output.join("\n")],
+        { type: "text/plain" }
+    );
     const url = URL.createObjectURL(blob);
     const a = document.createElement("a");
+
     a.href = url;
     a.download = "export.txt";
     a.click();

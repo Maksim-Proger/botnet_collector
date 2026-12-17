@@ -161,7 +161,8 @@ function initExportAction() {
                 onlyIPField
                     ? rows.map(row => ({ ip_address: row.ip_address }))
                     : rows,
-                format
+                format,
+                !onlyIPField
             );
             byId("exportDialog").close();
         } catch (e) {
@@ -193,7 +194,7 @@ function setExportButton(disabled, text) {
     button.textContent = text;
 }
 
-function downloadRows(rows, format) {
+function downloadRows(rows, format, withHeader = true) {
     if (format === "xlsx") {
         const worksheet = XLSX.utils.json_to_sheet(rows);
         const workbook = XLSX.utils.book_new();
@@ -203,11 +204,13 @@ function downloadRows(rows, format) {
     }
 
     const headers = Object.keys(rows[0]).join("\t");
-    const lines = rows.map(row =>
-        Object.values(row).map(value => value ?? "").join("\t")
+    const lines = rows.map(
+        row => Object.values(row).map(value => value ?? "").join("\t")
     );
+    const output = withHeader ? [headers, ...lines] : lines;
+
     const blob = new Blob(
-        [[headers, ...lines].join("\n")],
+        [output.join("\n")],
         { type: "text/plain" }
     );
     const url = URL.createObjectURL(blob);

@@ -354,7 +354,7 @@ export function setExportBusy(busy) {
     button.textContent = busy ? "Экспорт..." : "Экспорт";
 }
 
-export function downloadReputation(data, format) {
+export function downloadReputation(data, format, withHeader = true) {
     if (format === "xlsx") {
         const worksheet = XLSX.utils.json_to_sheet(data);
         const workbook = XLSX.utils.book_new();
@@ -367,8 +367,10 @@ export function downloadReputation(data, format) {
     const rows = data.map(
         row => Object.values(row).map(value => value ?? "").join("\t")
     );
+    const output = withHeader ? [headers, ...rows] : rows;
+
     const blob = new Blob(
-        [[headers, ...rows].join("\n")],
+        [output.join("\n")],
         { type: "text/plain" }
     );
     const url = URL.createObjectURL(blob);

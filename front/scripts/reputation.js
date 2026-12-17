@@ -126,7 +126,7 @@ async function exportReputation() {
             return;
         }
 
-        View.downloadReputation(result.data, format);
+        View.downloadReputation(result.data, format, !onlyIp);
         View.closeExportDialog();
     } catch (error) {
         if (error.message !== "Unauthorized") {
