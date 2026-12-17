@@ -106,7 +106,7 @@ class OverviewService:
         if period not in PERIODS:
             raise ValueError("period должен быть 24h или 7d")
 
-        captured_at = datetime.now(timezone.utc)
+        captured_at = datetime.now(timezone.utc).replace(microsecond=0)
         end = captured_at
         duration = PERIODS[period]
         start = end - duration

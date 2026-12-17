@@ -60,15 +60,20 @@ function changeText(current, previous) {
     return `На ${ratio} ${current > previous ? "больше" : "меньше"}`;
 }
 
-function localDateTime(value) {
+function utcDateTime(value) {
     const date = new Date(value);
     const pad = number => String(number).padStart(2, "0");
-    return `${date.getFullYear()}-${pad(date.getMonth() + 1)}-${pad(date.getDate())} `
-        + `${pad(date.getHours())}:${pad(date.getMinutes())}:${pad(date.getSeconds())}`;
+
+    return `${date.getUTCFullYear()}-${pad(date.getUTCMonth() + 1)}-${pad(date.getUTCDate())} `
+        + `${pad(date.getUTCHours())}:${pad(date.getUTCMinutes())}:${pad(date.getUTCSeconds())}`;
 }
 
 function eventsUrl(start, end, source) {
-    const params = new URLSearchParams({ from: localDateTime(start), to: localDateTime(Date.parse(end) - 1000) });
+    const params = new URLSearchParams({
+        from: utcDateTime(start),
+        to: utcDateTime(Date.parse(end) - 1000),
+    });
+
     if (source) params.set("source", source);
     return `/templates/events.html?${params}`;
 }
